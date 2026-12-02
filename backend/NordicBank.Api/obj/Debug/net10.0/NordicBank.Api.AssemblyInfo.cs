@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("610b9c8e-a9e0-4b7a-9672-3b48e766645d")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("NordicBank.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5e0abde02fbb077366b731a232f8178476a7b568")]
 [assembly: System.Reflection.AssemblyProductAttribute("NordicBank.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NordicBank.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
