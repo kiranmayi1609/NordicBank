@@ -15,7 +15,7 @@ builder.Services.AddControllers();
 builder.Services.AddScoped<BalanceService>();
 
 // Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 //Register swagger 
 builder.Services.AddEndpointsApiExplorer();
@@ -24,6 +24,15 @@ builder.Services.AddSwaggerGen();
 
 
 var app = builder.Build();
+
+using (var scope=app.Services.CreateScope())
+{
+    var dbContext= scope.ServiceProvider
+    .GetRequiredService<NordicBankDbContext>();
+
+    await DataSeeder.SeedAsync(dbContext);
+
+}
 
 // Configure the HTTP request pipeline.
 // Enable swagger in development 

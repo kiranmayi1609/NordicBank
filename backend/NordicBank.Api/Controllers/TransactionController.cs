@@ -86,7 +86,7 @@ public class TransactionsController:ControllerBase
       .AsNoTracking()
       .Where(transaction => transaction.AccountId == accountId)
       .OrderByDescending(transaction => transaction.CreatedAt)
-      .select(transaction => new TransactionResponseDto
+      .Select(transaction => new TransactionResponseDto
       {
         TransactionId = transaction.TransactionId,
         AccountId= transaction.AccountId,
