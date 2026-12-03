@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* 
+*{
+    margin:0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:#F4f6f9;
+    color:#172033;
+}
+
+.app-layout{
+    display: flex;
+    min-height: 100vh ;
+
+}
+
+.sidebar{
+    width:250px;
+    background:#142b45;
+    color:white;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand h2{
+    font-size: 24px ;
+    margin-bottom: 5px;
+
+}
+.brand span {
+    color: #d7e1eb;
+    font-size: 13px;
+}
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap:12px;
+    margin-top:45px;
+}
+
+.navigation a{
+    color:#d7e1eb;
+    text-decoration: none;
+    padding: 13px;
+    border-radius:8px;
+}
+ */
