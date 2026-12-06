@@ -1,19 +1,21 @@
 import { BrowserRouter,Routes,Route } from 'react-router-dom';
 import Layout  from './components/Layout';
 import Dashboard from './pages/Dashboard';
+import Register from "./pages/Register";
 
 import './App.css'
+import Login from './pages/Login';
 
 function Accounts(){
-  return <h1>Accounts</h1>
+  return <h1 className='text-2xl font-bold'>Accounts</h1>
 }
 
 function Transactions(){
-  return <h1>Transactions</h1>
+  return <h1 className='text-2xl font-bold'>Transactions</h1>
 }
 
 function Profile(){
-  return <h1>Profile</h1>
+  return <h1 className='text-2xl font-bold'>Profile</h1>
 }
 
 function App() {
@@ -21,7 +23,12 @@ function App() {
   return (
     <BrowserRouter>
     <Routes>
-      <Route path ="/"element={<Layout/>}>
+      /*page without the dashboard layout */ */
+      <Route path="/login" element={<Login/>}/>
+      <Route path="/register" element={<Register />} />
+      /**Pages with the dashboard layout */
+      <Route element={<Layout/>}>
+       <Route path ="/"element={<Dashboard/>}></Route>
         <Route path="/accounts" element={<Accounts/>}/>
           <Route path="/transactions" element={<Transactions/>}/>
          <Route path="/profile" element={<Profile/>}/>
