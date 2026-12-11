@@ -6,6 +6,7 @@ import Register from "./pages/Register";
 import './App.css'
 import Login from './pages/Login';
 import Transactions from "./pages/Transactions";
+import Transfer from "./pages/Transfer";
 
 function Accounts(){
   return <h1 className='text-2xl font-bold'>Accounts</h1>
@@ -32,6 +33,7 @@ function App() {
        <Route path ="/"element={<Dashboard/>}></Route>
         <Route path="/accounts" element={<Accounts/>}/>
           <Route path="/transactions" element={<Transactions/>}/>
+          <Route path="/transfer" element={<Transfer />} />
          <Route path="/profile" element={<Profile/>}/>
         
       </Route>
