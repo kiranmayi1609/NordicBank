@@ -5,14 +5,15 @@ import Register from "./pages/Register";
 
 import './App.css'
 import Login from './pages/Login';
+import Transactions from "./pages/Transactions";
 
 function Accounts(){
   return <h1 className='text-2xl font-bold'>Accounts</h1>
 }
 
-function Transactions(){
-  return <h1 className='text-2xl font-bold'>Transactions</h1>
-}
+// function Transactions(){
+//   return <h1 className='text-2xl font-bold'>Transactions</h1>
+// }
 
 function Profile(){
   return <h1 className='text-2xl font-bold'>Profile</h1>
