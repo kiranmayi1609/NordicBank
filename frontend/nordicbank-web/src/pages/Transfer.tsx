@@ -1,52 +1,117 @@
-import {useState} from "react";
 
-function Transfer(){
-    const [fromAccount,setFromAccount]= useState("1000000001");
-    const[toAccount,setToAccount]= useState("");
-    const[amount,setAmount]=useState("");
-    const[reference,setReference]=useState("");
-    const[error,setError]=useState("");
-    const[confirmed,setConfirmed]=useState(false);
+import { useState } from "react";
 
-    const accounts =[
-    { number: "1000000001", name: "Main Account", balance: 1300 },
-    { number: "1000000002", name: "Savings Account", balance: 500 },
-    ];
+type Account = {
+  accountId: number;
+  accountNumber: string;
+  name: string;
+  balance: number;
+  currency: string;
+};
 
-    const selectedAccount=accounts.find((account)=>account.number===fromAccount);
+type TransferResponse = {
+  message?: string;
+  amount?: number;
+};
 
-     const formatCurrency = (value: number) =>
+const accounts: Account[] = [
+  {
+    accountId: 1,
+    accountNumber: "1000000001",
+    name: "Main Account",
+    balance: 1300,
+    currency: "DKK",
+  },
+  {
+    accountId: 2,
+    accountNumber: "1000000002",
+    name: "Savings Account",
+    balance: 500,
+    currency: "DKK",
+  },
+];
+
+function Transfer() {
+  const [fromAccount, setFromAccount] = useState("1000000001");
+  const [toAccount, setToAccount] = useState("");
+  const [amount, setAmount] = useState("");
+  const [reference, setReference] = useState("");
+
+  const [error, setError] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const selectedAccount = accounts.find(
+    (account) => account.accountNumber === fromAccount
+  );
+
+  const destinationAccount = accounts.find(
+    (account) => account.accountNumber === toAccount.trim()
+  );
+
+  const formatCurrency = (value: number) =>
     new Intl.NumberFormat("da-DK", {
       style: "currency",
       currency: "DKK",
     }).format(value);
 
-  const handleTransfer = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleTransfer = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
     setError("");
 
     const transferAmount = Number(amount);
 
+    // Validate source account.
+    if (!selectedAccount) {
+      setError("Please select a valid source account.");
+      return;
+    }
+
+    // Validate destination account.
     if (!toAccount.trim()) {
       setError("Please enter a destination account number.");
       return;
     }
 
+    if (!destinationAccount) {
+      setError("The destination account does not exist.");
+      return;
+    }
+
+    // Prevent transferring to the same account.
     if (toAccount.trim() === fromAccount) {
       setError("Source and destination accounts must be different.");
       return;
     }
 
+    // Validate amount.
     if (!Number.isFinite(transferAmount) || transferAmount <= 0) {
-      setError("Please enter a valid transfer amount.");
+      setError("Please enter a valid transfer amount greater than zero.");
       return;
     }
 
-    if (selectedAccount && transferAmount > selectedAccount.balance) {
+    if (!Number.isSafeInteger(Math.round(transferAmount * 100)) ||
+        Math.round(transferAmount * 100) / 100 !== transferAmount) {
+      setError("Please enter an amount with no more than two decimal places.");
+      return;
+    }
+
+    // Check available balance.
+    if (transferAmount > selectedAccount.balance) {
       setError("Insufficient demo account balance.");
       return;
     }
 
+    // Check currencies.
+    if (selectedAccount.currency !== destinationAccount.currency) {
+      setError("Transfers between different currencies are not supported.");
+      return;
+    }
+
+    // Frontend demo preview only.
+    // No backend request or money movement happens here.
     setConfirmed(true);
   };
 
@@ -56,6 +121,7 @@ function Transfer(){
     setReference("");
     setError("");
     setConfirmed(false);
+    setLoading(false);
   };
 
   return (
@@ -64,9 +130,11 @@ function Transfer(){
         <p className="text-sm font-semibold uppercase tracking-wider text-teal-700">
           Payments
         </p>
+
         <h1 className="mt-2 text-3xl font-bold text-[#10243A]">
           Internal Transfer
         </h1>
+
         <p className="mt-2 text-sm text-slate-500">
           Transfer funds between demo accounts securely.
         </p>
@@ -87,29 +155,29 @@ function Transfer(){
             No money has been moved.
           </p>
 
-          <div className="mt-7 space-y-4 rounded-2xl bg-slate-50 p-5 text-left">
-            <div className="flex justify-between gap-4">
-              <span className="text-sm text-slate-500">From account</span>
+          <div className="mt-8 rounded-2xl bg-slate-50 p-6 text-left">
+            <div className="flex justify-between border-b border-slate-200 py-3">
+              <span className="text-sm text-slate-500">From</span>
               <span className="text-sm font-semibold text-[#10243A]">
-                {fromAccount}
+                {selectedAccount?.name}
               </span>
             </div>
 
-            <div className="flex justify-between gap-4">
-              <span className="text-sm text-slate-500">To account</span>
+            <div className="flex justify-between border-b border-slate-200 py-3">
+              <span className="text-sm text-slate-500">To</span>
               <span className="text-sm font-semibold text-[#10243A]">
-                {toAccount}
+                {destinationAccount?.name}
               </span>
             </div>
 
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between border-b border-slate-200 py-3">
               <span className="text-sm text-slate-500">Amount</span>
-              <span className="font-bold text-teal-700">
+              <span className="text-lg font-bold text-teal-700">
                 {formatCurrency(Number(amount))}
               </span>
             </div>
 
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between py-3">
               <span className="text-sm text-slate-500">Reference</span>
               <span className="text-sm font-medium text-[#10243A]">
                 {reference || "Internal transfer"}
@@ -119,146 +187,142 @@ function Transfer(){
 
           <button
             onClick={resetForm}
-            className="mt-7 w-full rounded-xl bg-[#10243A] px-5 py-3 font-semibold text-white transition hover:bg-teal-800"
+            className="mt-8 w-full rounded-xl bg-[#10243A] px-6 py-3 font-semibold text-white transition hover:bg-teal-800"
           >
-            Create another transfer
+            Make another transfer
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid gap-8 lg:grid-cols-3">
           <form
             onSubmit={handleTransfer}
-            className="space-y-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-2 md:p-8"
+            className="space-y-6 rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200 lg:col-span-2"
           >
             <div>
-              <h2 className="text-xl font-bold text-[#10243A]">
-                Transfer details
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Enter the account and payment information.
-              </p>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="mb-2 block text-sm font-semibold text-[#10243A]">
                 From account
               </label>
 
               <select
                 value={fromAccount}
-                onChange={(event) => setFromAccount(event.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                onChange={(event) => {
+                  setFromAccount(event.target.value);
+                  setError("");
+                }}
+                disabled={loading}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-teal-600"
               >
                 {accounts.map((account) => (
-                  <option key={account.number} value={account.number}>
-                    {account.name} — {account.number}
+                  <option
+                    key={account.accountId}
+                    value={account.accountNumber}
+                  >
+                    {account.name} - {account.accountNumber}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="mb-2 block text-sm font-semibold text-[#10243A]">
                 Destination account number
               </label>
 
               <input
                 type="text"
                 value={toAccount}
-                onChange={(event) => setToAccount(event.target.value)}
+                onChange={(event) => {
+                  setToAccount(event.target.value);
+                  setError("");
+                }}
                 placeholder="Enter destination account number"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                required
+                disabled={loading}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-teal-600"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
+              <label className="mb-2 block text-sm font-semibold text-[#10243A]">
                 Transfer amount (DKK)
               </label>
 
-              <div className="relative">
-                <input
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                  placeholder="0.00"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-16 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                  required
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
-                  DKK
-                </span>
-              </div>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={amount}
+                onChange={(event) => {
+                  setAmount(event.target.value);
+                  setError("");
+                }}
+                placeholder="0.00"
+                disabled={loading}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-teal-600"
+              />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Payment reference (optional)
+              <label className="mb-2 block text-sm font-semibold text-[#10243A]">
+                Reference (optional)
               </label>
 
               <input
                 type="text"
                 value={reference}
-                onChange={(event) => setReference(event.target.value)}
-                placeholder="e.g. Monthly savings"
+                onChange={(event) => {
+                  setReference(event.target.value);
+                  setError("");
+                }}
                 maxLength={100}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                placeholder="e.g. Monthly savings"
+                disabled={loading}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-teal-600"
               />
             </div>
 
             {error && (
-              <div className="rounded-xl bg-rose-50 p-4 text-sm font-medium text-rose-700">
+              <div
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              >
                 {error}
               </div>
             )}
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-gradient-to-r from-[#10243A] to-teal-700 px-5 py-4 font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+              disabled={loading}
+              className="w-full rounded-xl bg-gradient-to-r from-[#10243A] to-teal-700 px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Review transfer →
+              {loading ? "Processing..." : "Review transfer"}
             </button>
           </form>
 
-          <div className="space-y-5">
-            <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#10243A] via-[#123D50] to-[#0F766E] p-6 text-white shadow-xl">
+          <div className="space-y-6">
+            <div className="rounded-3xl bg-gradient-to-br from-[#10243A] to-teal-700 p-6 text-white shadow-lg">
               <p className="text-sm text-teal-100">
                 Available balance
               </p>
 
-              <h2 className="mt-3 text-3xl font-bold">
+              <p className="mt-3 text-3xl font-bold">
                 {formatCurrency(selectedAccount?.balance ?? 0)}
-              </h2>
-
-              <p className="mt-4 text-xs text-white/60">
-                {selectedAccount?.name}
               </p>
 
-              <div className="mt-6 border-t border-white/15 pt-4">
-                <p className="text-xs text-teal-100">
-                  Account number
-                </p>
-                <p className="mt-1 font-semibold tracking-wider">
-                  {fromAccount}
-                </p>
-              </div>
+              <p className="mt-4 text-xs text-white/70">
+                {selectedAccount?.accountNumber}
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-teal-100 bg-teal-50/70 p-5">
-              <h3 className="font-bold text-[#10243A]">
-                <span className="mr-2">ⓘ</span>
-                Transfer information
+            <div className="rounded-3xl border border-teal-100 bg-teal-50 p-6">
+              <h3 className="font-semibold text-[#10243A]">
+                Secure demo transfers
               </h3>
 
-              <ul className="mt-3 space-y-3 text-sm text-slate-600">
-                <li>• Check the destination account number.</li>
-                <li>• Make sure you have sufficient funds.</li>
-                <li>• Review all details before confirming.</li>
-                <li>• This is a simulated banking interface.</li>
-              </ul>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Check your account details and transfer amount before
+                confirming. This interface currently creates a preview
+                only. It does not update your database or move money.
+              </p>
             </div>
           </div>
         </div>
@@ -268,4 +332,3 @@ function Transfer(){
 }
 
 export default Transfer;
-
