@@ -1,17 +1,19 @@
 
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NordicBank.Api.Models;
 
 namespace NordicBank.Api.Data;
 
-public class NordicBankDbContext : DbContext
+public class NordicBankDbContext
+    : IdentityDbContext<User, IdentityRole<int>, int>
 {
-    public NordicBankDbContext(DbContextOptions<NordicBankDbContext> options)
+    public NordicBankDbContext(
+        DbContextOptions<NordicBankDbContext> options)
         : base(options)
     {
     }
-
-    public DbSet<User> Users { get; set; }
 
     public DbSet<Account> Accounts { get; set; }
 
@@ -20,6 +22,25 @@ public class NordicBankDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Preserve the existing Users table and primary key column.
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.ToTable("Users");
+
+            entity.Property(user => user.Id)
+                .HasColumnName("UserId");
+
+            entity.Property(user => user.FullName)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(user => user.Email)
+                .HasMaxLength(256);
+
+            entity.HasIndex(user => user.Email)
+                .IsUnique();
+        });
 
         // User - Account relationship
         modelBuilder.Entity<User>()
@@ -32,11 +53,6 @@ public class NordicBankDbContext : DbContext
             .HasMany(account => account.Transactions)
             .WithOne(transaction => transaction.Account)
             .HasForeignKey(transaction => transaction.AccountId);
-
-        // Unique email
-        modelBuilder.Entity<User>()
-            .HasIndex(user => user.Email)
-            .IsUnique();
 
         // Unique account number
         modelBuilder.Entity<Account>()

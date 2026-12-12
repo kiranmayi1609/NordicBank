@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NordicBank.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+16a88f8827769b7068fc36309daf7cba2b5ae092")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+37573dbf6445ac09180149d3c090341ef80a5834")]
 [assembly: System.Reflection.AssemblyProductAttribute("NordicBank.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NordicBank.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

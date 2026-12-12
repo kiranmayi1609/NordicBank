@@ -1,14 +1,20 @@
+
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
+
 namespace NordicBank.Api.Models;
 
-public class User
+public class User : IdentityUser<int>
 {
-    public int UserId { get; set; }
+    // Identity uses Id as its primary key.
+    [NotMapped]
+    public int UserId
+    {
+        get => Id;
+        set => Id = value;
+    }
 
     public string FullName { get; set; } = string.Empty;
-
-    public string Email { get; set; } = string.Empty;
-
-    public string PasswordHash { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

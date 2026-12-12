@@ -1,27 +1,59 @@
+
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NordicBank.Api.Data;
+using NordicBank.Api.Models;
 using NordicBank.Api.Services;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
-//Register database connection 
+// PostgreSQL database connection
 builder.Services.AddDbContext<NordicBankDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("NordicBank")));
-//Register API controllers 
+
+// ASP.NET Core Identity configuration
+builder.Services
+    .AddIdentityCore<User>(options =>
+    {
+        // Password requirements
+        options.Password.RequiredLength = 12;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+
+        // User requirements
+        options.User.RequireUniqueEmail = true;
+
+        // Account lockout
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan =
+            TimeSpan.FromMinutes(15);
+        options.Lockout.AllowedForNewUsers = true;
+    })
+    .AddRoles<IdentityRole<int>>()
+    .AddEntityFrameworkStores<NordicBankDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+// Authorization
+builder.Services.AddAuthorization();
+
+// API controllers
 builder.Services.AddControllers();
 
+// Balance service
 builder.Services.AddScoped<BalanceService>();
 
-// Add services to the container.
-
+// OpenAPI and Swagger
 builder.Services.AddOpenApi();
-//Register swagger 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddCors(options=>{
+// CORS configuration
+builder.Services.AddCors(options =>
+{
     options.AddPolicy("AllowReactFrontend", policy =>
     {
         policy
@@ -29,35 +61,38 @@ builder.Services.AddCors(options=>{
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
-
 });
-
 
 var app = builder.Build();
 
-using (var scope=app.Services.CreateScope())
+using (var scope = app.Services.CreateScope())
 {
-    var dbContext= scope.ServiceProvider
-    .GetRequiredService<NordicBankDbContext>();
+    var services = scope.ServiceProvider;
 
-    await DataSeeder.SeedAsync(dbContext);
+    var userManager =
+        services.GetRequiredService<UserManager<User>>();
 
+    var context =
+        services.GetRequiredService<NordicBankDbContext>();
+
+    await DataSeeder.SeedAsync(userManager, context);
 }
 
-// Configure the HTTP request pipeline.
-// Enable swagger in development 
+// Development Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
 }
+
 app.UseHttpsRedirection();
 
 app.UseCors("AllowReactFrontend");
 
-//Map controller routes 
+// Authentication middleware will be added
+// when JWT bearer authentication is configured.
+app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();
-
